@@ -348,3 +348,20 @@ svg .resaltado{stroke:#D4A34A!important;stroke-width:6!important}
 .zona-alumnos h2{margin-top:0;font-family:var(--titulo);color:var(--pizarra)}
 .acceso-nota-grande{font-weight:600}
 html.acceso-alumno .candado-pdf{display:none}
+
+/* Verbos / vocabulario en imágenes (muestras abiertas + paquetes) */
+.muestra-libre{border:2px solid var(--ok);background:var(--fondo-caja)}
+.muestra-libre h2{margin-top:0;font-family:var(--titulo);color:var(--pizarra)}
+.lista-pdf li[data-abierta]{border-left-color:var(--ok)}
+.serie-imagenes{margin-top:1.6rem;padding-top:1rem;border-top:1px dashed rgba(47,66,84,.25)}
+.serie-imagenes h3{font-family:var(--titulo);color:var(--pizarra);font-size:1.2rem;margin:1.1rem 0 .5rem}
+.fichas-sueltas{margin:.3rem 0 1.2rem}
+.fichas-sueltas summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.fichas-sueltas .lista-pdf{margin-top:.6rem}
+.cuadernillo.muestras-pack{font-size:.95rem}
+.muestra-en-nivel{margin:.4rem 0 .8rem}
+.aviso-cruzado{margin:.9rem 0 0;font-size:.98rem}
+
+/* Visible sin el módulo de acceso (el deploy añade acceso-alumnos.css, que tiene las mismas reglas) */
+html.acceso-alumno [data-solo-visitante]{display:none!important}
+html:not(.acceso-alumno) [data-solo-alumno]{display:none!important}
