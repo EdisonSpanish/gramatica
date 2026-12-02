@@ -234,6 +234,7 @@
   }
 
   /* ---------- un ejercicio ---------- */
+  function semillaEj(e) { return e._ronda ? (e.id + ':r' + e._ronda) : e.id; }
   function Ejercicio(e, k, cc, cont) {
     var art = el('article', { class: 'ejercicio' + (e.extra && e.extra.no_color ? ' sin-cc' : ''), id: e.id, 'data-tipo': e.type });
     art.appendChild(el('span', { class: 'tipo', text: TIPOS[e.type] || e.type }));
@@ -244,27 +245,44 @@
     var resumen = el('p', { class: 'resumen', hidden: '' });
     art.appendChild(resumen);
     cont.appendChild(art);
-    var n = e.items.length, resueltos = 0, aciertos = 0, terminado = false;
+    var itemsOrig = (e.items || []).slice();
+    var n = e.items.length, resueltos = 0, aciertos = 0, terminado = false, ronda = 0;
     function item(ok) {
       resueltos++; if (ok) aciertos++;
       if (resueltos >= n && !terminado) {
-        terminado = true; hechos++; progreso();
+        terminado = true;
+        if (!art.getAttribute('data-hecho')) { hechos++; art.setAttribute('data-hecho', '1'); }
+        progreso();
         resumen.hidden = false;
         resumen.textContent = '✓ ' + aciertos + ' de ' + n + ' a la primera';
-        art.setAttribute('data-hecho', '1');
+        resumen.appendChild(el('button', { type: 'button', class: 'btn sec otra-vez', text: 'Try again' }));
+        resumen.querySelector('.otra-vez').addEventListener('click', reiniciar);
         anunciar('Ejercicio ' + k + ' completado: ' + aciertos + ' de ' + n);
         document.dispatchEvent(new CustomEvent('ejercicio:terminado', { detail: { ejercicio: e.id, titulo: e.title_en, numero: k, aciertos: aciertos, total: n } }));
       }
     }
-    var api = { e: e, cc: cc, cuerpo: cuerpo, item: item };
-    var t = e.type;
-    if (t === 'clasificar') rClasificar(api);
-    else if (t === 'relacionar') rRelacionar(api);
-    else if (t === 'ordenar' && e.items.every(ordenable)) rOrdenar(api);
-    else if (t === 'arrastrar') rArrastrar(api);
-    else if (t === 'verdadero_falso') e.items.forEach(function (it, i) { rElegir(api, it, i, true); });
-    else if (t === 'completar') e.items.forEach(function (it, i) { escribible(it) ? rEscribir(api, it, i) : rElegir(api, it, i); });
-    else e.items.forEach(function (it, i) { rElegir(api, it, i); });
+    function montar() {
+      e._ronda = ronda;
+      var api = { e: e, cc: cc, cuerpo: cuerpo, item: item };
+      var t = e.type;
+      if (t === 'clasificar') rClasificar(api);
+      else if (t === 'relacionar') rRelacionar(api);
+      else if (t === 'ordenar' && e.items.every(ordenable)) rOrdenar(api);
+      else if (t === 'arrastrar') rArrastrar(api);
+      else if (t === 'verdadero_falso') e.items.forEach(function (it, i) { rElegir(api, it, i, true); });
+      else if (t === 'completar') e.items.forEach(function (it, i) { escribible(it) ? rEscribir(api, it, i) : rElegir(api, it, i); });
+      else e.items.forEach(function (it, i) { rElegir(api, it, i); });
+    }
+    function reiniciar() {
+      ronda++;
+      resueltos = 0; aciertos = 0; terminado = false;
+      resumen.hidden = true; resumen.textContent = '';
+      cuerpo.innerHTML = '';
+      e.items = ronda ? mezclar(itemsOrig, e.id + ':r' + ronda) : itemsOrig.slice();
+      n = e.items.length;
+      montar();
+    }
+    montar();
   }
 
   function idioma(t) {
@@ -476,7 +494,7 @@
     var e = api.e;
     var der = [];
     e.items.forEach(function (it) { it.options.forEach(function (o) { if (der.indexOf(o) < 0) der.push(o); }); });
-    der = mezclar(der, e.id);
+    der = mezclar(der, semillaEj(e));
     // una opción de la derecha puede servir para varios ítems (p. ej. «igualdad»): solo se cierra al usarla todas las veces
     var quedan = {}; e.items.forEach(function (it) { quedan[it.answer] = (quedan[it.answer] || 0) + 1; });
     function usar(d) { var o = d.getAttribute('data-der'); quedan[o]--; if (quedan[o] <= 0) { d.classList.add('hecha'); d.disabled = true; } }
