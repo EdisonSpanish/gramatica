@@ -371,6 +371,15 @@
     return a === b;
   }
 
+  /* ---------- barajar opciones (Fisher-Yates, aleatorio en cada carga y en cada «Try again») ----------
+     Solo cambia el orden en pantalla; la calificación compara el texto de la opción (data-op) con it.answer, no su posición.
+     Verdadero/falso conserva su orden fijo. */
+  function barajarOpciones(arr) {
+    var a = (arr || []).slice();
+    for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; }
+    return a;
+  }
+
   // elegir: opcion_multiple, corregir, situaciones, transformar, completar (frases), verdadero_falso
   function rElegir(api, it, i, vf) {
     var e = api.e;
@@ -384,7 +393,7 @@
     f.appendChild(pre);
     var largo = it.options.some(function (o) { return o.length > 22; });
     var ops = el('div', { class: 'opciones' + (vf ? ' vf' : '') + (largo ? ' col' : '') });
-    it.options.forEach(function (o) {
+    (vf ? it.options : barajarOpciones(it.options)).forEach(function (o) {
       var txt = vf ? (o === 'verdadero' ? 'Verdadero' : o === 'falso' ? 'Falso' : o) : o;
       var b = el('button', { type: 'button', class: 'op', 'data-op': o, html: resaltar(txt) });
       b.addEventListener('click', function () {
@@ -415,7 +424,7 @@
     var elegidos = partes.map(function () { return null; });
     pintar(elegidos);
     f.appendChild(pre);
-    var unicas = it.options.filter(function (o, k) { return it.options.indexOf(o) === k; });
+    var unicas = barajarOpciones(it.options.filter(function (o, k) { return it.options.indexOf(o) === k; }));
     var grupos = partes.map(function (p, h) {
       var g = el('div', { class: 'opciones', 'data-hueco': h, 'aria-label': 'Hueco ' + (h + 1) });
       g.appendChild(el('span', { class: 'banco lbl', text: (h + 1) + ':' }));
@@ -457,7 +466,7 @@
     caja.appendChild(inp); caja.appendChild(btn); f.appendChild(caja);
     var banco = el('ul', { class: 'banco', 'aria-label': 'Opciones' });
     banco.appendChild(el('li', { class: 'lbl', lang: 'en', text: 'Tap or type:' }));
-    it.options.forEach(function (o) {
+    barajarOpciones(it.options).forEach(function (o) {
       var b = el('button', { type: 'button', html: resaltar(o), 'data-op': o });
       b.addEventListener('click', function () { if (!inp.disabled) { inp.value = o === 'sin artículo' ? 'sin artículo' : o; inp.focus(); } });
       banco.appendChild(el('li', null, [b]));
@@ -713,7 +722,7 @@
           tocar: function () { p.setAttribute('aria-pressed', 'true'); zonasEls.forEach(function (z) { z.classList.add('elegible'); }); } });
         bandeja.appendChild(p);
       } else {
-        it.options.forEach(function (o) {
+        barajarOpciones(it.options).forEach(function (o) {
           var p = el('button', { type: 'button', class: 'pieza', 'data-op': o, html: resaltar(o) });
           arrastrable(p, { destinos: function () { return [esc]; }, soltar: function () { evaluar(o, p); }, tocar: function () { evaluar(o, p); } });
           bandeja.appendChild(p);
